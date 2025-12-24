@@ -33,7 +33,62 @@
         </div>
     </form>
 
-    <!-- delForm을 modForm 바깥으로 이동! -->
+    <!-- 첨부파일 목록 -->
+    <div class="mt-4" th:if="${files != null and !files.isEmpty()}">
+        <label class="form-label text-muted small">첨부파일</label>
+        <div class="d-flex flex-column gap-2">
+            <div th:each="file : ${files}" class="d-flex align-items-center gap-2">
+                <!-- 이미지인 경우 썸네일 표시 -->
+                <div th:if="${file.fileType == 1}">
+                    <img th:src="'/upload/' + ${file.uploadPath} + '/' + ${file.uuid} + '_th_' + ${file.fileName}"
+                         style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">
+                </div>
+                <!-- 파일 아이콘 (이미지 아닌 경우) -->
+                <div th:if="${file.fileType != 1}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-earmark-arrow-down" viewBox="0 0 16 16">
+                        <path d="M8.5 6.5a.5.5 0 0 0-1 0v3.793L6.354 9.146a.5.5 0 1 0-.708.708l2 2a.5.5 0 0 0 .708 0l2-2a.5.5 0 0 0-.708-.708L8.5 10.293z"/>
+                        <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z"/>
+                    </svg>
+                </div>
+                <!-- 파일 다운로드 링크 -->
+                <a th:href="'/upload/' + ${file.uploadPath} + '/' + ${file.uuid} + '_' + ${file.fileName}"
+                   th:text="${file.fileName}"
+                   class="text-decoration-none text-dark"
+                   style="font-size: 0.85rem;"
+                   download>
+                </a>
+                <span class="text-muted" style="font-size: 0.7rem;"
+                      th:text="${#numbers.formatDecimal(file.fileSize / 1024.0, 1, 1)} + ' KB'"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- file upload -->
+    <div class="mt-5" style="max-width: 600px;">
+        <form th:action="@{/board/upload}" method="post" enctype="multipart/form-data" id="fileUploadForm">
+            <input type="hidden" name="bno" th:value="${board.bno}">
+            <input type="file" id="fileInput" name="files" style="display: none;" multiple>
+
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <button type="button" id="fakeFileBtn"
+                        class="btn btn-sm px-3 rounded-pill border-0"
+                        style="background-color: #f1f3f5; color: #495057; font-weight: 500; font-size: 0.85rem;">
+                    select files
+                </button>
+
+                <button type="submit" id="uploadBtn"
+                        class="btn btn-sm px-3 rounded-pill border-0"
+                        style="background-color: #e7f5ff; color: #228be6; font-weight: 500; font-size: 0.85rem;">
+                    upload all
+                </button>
+            </div>
+        </form>
+
+        <div id="fileList" class="mt-2 border-top pt-2">
+            <p id="emptyMsg" class="text-muted" style="font-size: 0.85rem; padding-left: 5px;">No files selected.</p>
+        </div>
+    </div>
+
     <div class="mt-4 text-end">
         <button type="button"
                 id="modBtn"
@@ -52,6 +107,8 @@
             </button>
         </form>
     </div>
+
+
 
     <!-- comment -->
     <div class="input-group flex-nowrap mt-5 p-2"
@@ -78,13 +135,13 @@
 
     <!-- Comment Spread   -->
     <div id="commentList" class="container-fluid px-0 mt-5" style="max-width: 700px;">
-        <!-- 댓글이 여기에 동적으로 추가됩니다. -->
+        <!-- 댓글이 여기에 동적으로 추가 -->
     </div>
 
     <!-- More 버튼 (댓글 펼치기) -->
     <div id="moreBtnWrapper" class="mt-4 text-center">
         <button id="cmtMoreBtn" class="btn btn-sm btn-outline-secondary border-0 w-100 py-2"
-                style="font-size: 0.8rem; background-color: #f8f9fa;">
+                style="font-size: 0.8rem; background-color: #f8f9fa; visibility: hidden;">
             MORE <i class="bi bi-chevron-down"></i>
         </button>
     </div>
@@ -99,7 +156,7 @@
                 </div>
                 <div class="modal-body py-3">
                 <textarea class="form-control bg-light border-0" id="modalCmtContent" rows="4"
-                          style="resize: none;" placeholder="내용을 입력하세요..."></textarea>
+                          style="resize: none;" placeholder="내용을 입력하세요"></textarea>
                     <input type="hidden" id="modalCno">
                 </div>
                 <div class="modal-footer border-0 pt-0">
@@ -112,9 +169,8 @@
         </div>
     </div>
 
-    <script th:inline="javascript">
-        const bno = [[${board.bno}]];
-    </script>
+    <script th:inline="javascript"> const bno = [[${board.bno}]]; </script>
     <script th:src="@{/js/boardModify.js}"></script>
+    <script th:src="@{/js/boardComment.js}"></script>
     <script>spreadCommentList(bno)</script>
 </div>

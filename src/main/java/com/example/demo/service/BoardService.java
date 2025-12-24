@@ -1,7 +1,10 @@
 package com.example.demo.service;
 
 import com.example.demo.dto.BoardDTO;
+import com.example.demo.dto.BoardFileDTO;
+import com.example.demo.dto.FileDTO;
 import com.example.demo.entity.Board;
+import com.example.demo.entity.File;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
@@ -46,16 +49,39 @@ public interface BoardService {
                 .build();
     }
 
+    default File convertDtoToEntity(FileDTO fileDTO) {
+        return File.builder()
+                .uuid(fileDTO.getUuid())
+                .fileName(fileDTO.getFileName())
+                .uploadPath(fileDTO.getUploadPath())
+                .fileType(fileDTO.getFileType())
+                .bno(fileDTO.getBno())
+                .fileSize(fileDTO.getFileSize())
+                .build();
+    }
+
+    default FileDTO convertEntityToDto(File file) {
+        return FileDTO.builder()
+                .uuid(file.getUuid())
+                .fileName(file.getFileName())
+                .uploadPath(file.getUploadPath())
+                .fileType(file.getFileType())
+                .bno(file.getBno())
+                .fileSize(file.getFileSize())
+                .regDate(file.getRegDate())
+                .updateDate(file.getUpdateDate())
+                .build();
+    }
+
     Long insert(BoardDTO boardDTO);
 
     Page<BoardDTO> getAllBoards(int page);
 
-    BoardDTO getDetailBoard(Long bno);
+    BoardFileDTO getDetailBoard(Long bno);
 
     Long modifyBoard(BoardDTO boardDTO);
 
     void removeBoard(Long bno);
 
-
-//    List<BoardDTO> getAllBoards();
+    Long insertBoardWithFiles(BoardFileDTO boardFileDTO);
 }

@@ -2,8 +2,7 @@ package com.example.demo.service;
 
 import com.example.demo.dto.CommentDTO;
 import com.example.demo.entity.Comment;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
 
 public interface CommentService {
 
@@ -29,7 +28,11 @@ public interface CommentService {
 
     long postComment(CommentDTO commentDTO);
 
-    List<CommentDTO> getCommentList(Long bno);
+//    List<CommentDTO> getCommentList(Long bno);
 
     long modifyComment(CommentDTO commentDTO);
+
+    void deleteComment(Long cno);
+
+    Page<CommentDTO> getCommentList(Long bno, int page);
 }

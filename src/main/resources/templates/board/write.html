@@ -7,7 +7,7 @@
 <div layout:fragment="content">
     <div class="container-sm mt-5" style="max-width: 600px;">
         <h3 class="mb-4 text-center">BOARD WRITE PAGE</h3>
-        <form action="/board/write" method="post">
+        <form action="/board/write" method="post" enctype="multipart/form-data">
             <div class="mb-3">
                 <input name="title" type="text" class="form-control" placeholder="title">
             </div>
@@ -17,9 +17,34 @@
             <div class="mb-3">
                 <textarea name="content" class="form-control" rows="7" placeholder="content"></textarea>
             </div>
-            <div class="d-grid">
-                <button type="submit" class="btn btn-light">작성하기</button>
+
+            <!-- file -->
+            <div class="mb-4 mt-4">
+                <input type="file" id="fileInput" name="files" style="display: none;" multiple>
+
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <button type="button" id="fakeFileBtn"
+                            class="btn btn-sm px-3 rounded-pill border-0"
+                            style="background-color: #f1f3f5; color: #495057; font-weight: 500; font-size: 0.85rem;">
+                        select files
+                    </button>
+                    <span id="fileCount" class="text-muted" style="font-size: 0.8rem;">No files selected</span>
+                </div>
+
+                <div id="fileList" class="ps-1 d-flex flex-column gap-1"></div>
+            </div>
+
+            <div class="mt-5 text-center">
+                <button id = "regBtn"
+                        type="submit"
+                        class="btn px-5 rounded-pill border-0"
+                        disabled
+                        style="background-color: #495057; color: white; font-weight: 500; font-size: 0.9rem; padding-top: 10px; padding-bottom: 10px;">
+                    Submit
+                </button>
             </div>
         </form>
+
     </div>
+    <script th:src="@{/js/boardRegister.js}"></script>
 </div>

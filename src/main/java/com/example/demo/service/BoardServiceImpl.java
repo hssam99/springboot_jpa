@@ -1,8 +1,12 @@
 package com.example.demo.service;
 
 import com.example.demo.dto.BoardDTO;
+import com.example.demo.dto.BoardFileDTO;
+import com.example.demo.dto.FileDTO;
 import com.example.demo.entity.Board;
+import com.example.demo.entity.File;
 import com.example.demo.repository.BoardRepository;
+import com.example.demo.repository.FileRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,7 +15,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +25,7 @@ import java.util.Optional;
 @Service
 public class BoardServiceImpl implements BoardService {
     private final BoardRepository boardRepository;
+    private final FileRepository fileRepository;
 
     @Override
     public Long insert(BoardDTO boardDTO) {
@@ -43,30 +48,49 @@ public class BoardServiceImpl implements BoardService {
     }
 
     @Override
-    public BoardDTO getDetailBoard(Long bno) {
-        // findOne -> 기본키 이용해서 원하는 객체 검색
-        // findBy 칼럼명 -> 원하는 칼럼명을 이용하여 검색
-        // findById = findOne
-        /*
-        Optional<T> : NullPointerException 방지
-        Optional.isEmpty() : 값이 존재하는지 확인, null일 경우 true 반환
-        Optional.get() : 값 가져오기
-        Optional.isPresent() : 값이 존재하는지 확인, null이 아닐 경우 true 반환
-         */
-        Optional<Board> optionalBoard = boardRepository.findById(bno);
-        if (optionalBoard.isPresent()) {
-            Board board = optionalBoard.get();
-            boardViewCountIncrement(board, 1); // 조회수 1 증가
+    public BoardFileDTO getDetailBoard(Long bno) {
+        Optional<Board> optional = boardRepository.findById(bno);
+        if(optional.isPresent()) {
+            Board board = optional.get();
+            board.setViewCount(board.getViewCount() + 1);
+
             BoardDTO boardDTO = convertEntityToDto(board);
-            return boardDTO;
+
+            List<File> fileList = fileRepository.findByBno(bno);
+            List<FileDTO> fileDTOList = fileList.stream()
+                    .map(this::convertEntityToDto)
+                    .toList();
+            return new BoardFileDTO(boardDTO, fileDTOList);
         }
+
         return null;
     }
+
+//    @Override
+//    public BoardFileDTO getDetailBoard(Long bno) {
+//        // findOne -> 기본키 이용해서 원하는 객체 검색
+//        // findBy 칼럼명 -> 원하는 칼럼명을 이용하여 검색
+//        // findById = findOne
+//        /*
+//        Optional<T> : NullPointerException 방지
+//        Optional.isEmpty() : 값이 존재하는지 확인, null일 경우 true 반환
+//        Optional.get() : 값 가져오기
+//        Optional.isPresent() : 값이 존재하는지 확인, null이 아닐 경우 true 반환
+//         */
+////        Optional<Board> optionalBoard = boardRepository.findById(bno);
+////        if (optionalBoard.isPresent()) {
+////            Board board = optionalBoard.get();
+////            boardViewCountIncrement(board, 1); // 조회수 1 증가
+////            BoardFileDTO boardDTO = convertEntityToDto(board);
+////            return boardDTO;
+////        }
+////        return null;
+//    }
 
     @Override
     public Long modifyBoard(BoardDTO boardDTO) {
         Board board = boardRepository.findById(boardDTO.getBno())
-                .orElseThrow(()-> new EntityNotFoundException(">>> ❌Board not found with bno: " + boardDTO.getBno()));
+                .orElseThrow(() -> new EntityNotFoundException(">>> ❌Board not found with bno: " + boardDTO.getBno()));
         board.setTitle(boardDTO.getTitle());
         board.setContent(boardDTO.getContent());
         boardViewCountIncrement(board, -1);
@@ -80,39 +104,25 @@ public class BoardServiceImpl implements BoardService {
         log.info(">>> Board deleted with bno: {}", bno);
     }
 
+    @Transactional
+    @Override
+    public Long insertBoardWithFiles(BoardFileDTO boardFileDTO) {
+        BoardDTO boardDTO = boardFileDTO.getBoard();
+        Long bno = boardRepository.save(convertDtoToEntity(boardDTO)).getBno();
 
-//    @Override
-//    public Long modifyBoard(BoardDTO boardDTO) {
-//        // update 기능은 없음
-//        // findById()로 기존 데이터 조회 후 수정할 데이터 세팅 후 save()로 저장
-//        Optional<Board> optionalBoard = boardRepository.findById(boardDTO.getBno());
-//        if (optionalBoard.isPresent()) {
-//            Board board = optionalBoard.get();
-//            board.setTitle(boardDTO.getTitle());
-//            board.setContent(boardDTO.getContent());
-//            boardRepository.save(board);
-//            boardViewCountIncrement(board, -1);
-//            log.info(">>> Board updated with bno: {}", board.getBno());
-//            return board.getBno();
-//        }
-//        return 0L;
-//    }
+        List<FileDTO> fileDTOList = boardFileDTO.getFiles();
+        if(bno>0 && fileDTOList != null){
+            for(FileDTO fileDTO : fileDTOList){
+                fileDTO.setBno(bno); // bno 세팅
+                bno = fileRepository.save(convertDtoToEntity(fileDTO)).getBno();
+            }
+        }
 
-    private void boardViewCountIncrement(Board board, int i) {
-        board.setViewCount(board.getViewCount()+i);
-        boardRepository.save(board);
+        return bno;
     }
 
-//    @Override
-//    public List<BoardDTO> getAllBoards() {
-//        // DB에서 모든 게시물 조회
-//        // List<Board> -> List<BoardDTO> 변환
-//        // findAll() : 모든 데이터 조회
-//        // 정렬 : Sort.by(Sort.Direction.DESC, "정렬기준 칼럼명")
-//        List<Board> boardList = boardRepository.findAll(Sort.by(Sort.Direction.DESC, "bno"));
-//        List<BoardDTO> boardDTOList = boardList.stream()
-//                .map(this::convertEntityToDto)
-//                .toList();
-//        return boardDTOList;
-//    }
+    private void boardViewCountIncrement(Board board, int i) {
+        board.setViewCount(board.getViewCount() + i);
+        boardRepository.save(board);
+    }
 }
