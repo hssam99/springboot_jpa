@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+
+<div th:fragment="header">
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+
+            <!-- 왼쪽: 메뉴 -->
+            <div class="d-flex">
+                <ul class="navbar-nav gap-3">
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary" th:href="@{/board/write}">write</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary" th:href="@{/board/list}">board</a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 가운데: 로고 -->
+            <a class="navbar-brand position-absolute start-50 translate-middle-x" href="/">
+                FERRARI
+            </a>
+
+            <!-- 오른쪽: 로그인 -->
+            <!-- 로그인 안 했을 때 -->
+<!--            <div sec:authorize="!isAuthenticated()" class="d-flex gap-3">-->
+<!--                <a class="nav-link text-secondary" th:href="@{/user/signup}">SIGN UP</a>-->
+<!--                <a class="nav-link text-dark" th:href="@{/user/login}">LOGIN</a>-->
+<!--            </div>-->
+
+            <!-- 로그인 했을 때 -->
+<!--            <div sec:authorize="isAuthenticated()" class="d-flex gap-3 align-items-center">-->
+<!--                <span class="nav-link">-->
+<!--                    Hello! <strong class="text-danger" sec:authentication="principal.userVO.name"></strong>-->
+<!--                </span>-->
+<!--                <a class="nav-link text-dark" th:href="@{/user/mypage}">MYPAGE</a>-->
+<!--                <a class="nav-link text-dark" th:href="@{/user/admin}" sec:authorize="hasRole('ADMIN')">ADMIN</a>-->
+<!--                <form th:action="@{/user/logout}" method="post" style="display: inline;">-->
+<!--                    <button type="submit" class="nav-link text-dark" style="border: none; background: none; cursor: pointer;">-->
+<!--                        LOGOUT-->
+<!--                    </button>-->
+<!--                </form>-->
+<!--            </div>-->
+
+        </div>
+    </nav>
+</div>

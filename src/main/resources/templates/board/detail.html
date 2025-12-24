@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/layout}">
+
+<div layout:fragment="content" class="container-sm mt-5" style="max-width: 700px;">
+    <a th:href="@{/board/list}" class="text-decoration-none text-dark mb-3 d-inline-block" id="backBtn">&larr; 목록</a>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="mb-0">No. [[${board.bno}]]</h5>
+        <small class="text-muted">조회 [[${board.viewCount}]]</small>
+    </div>
+    <form action="/board/modify" method="post" id="modForm">
+        <input type="hidden" name="bno" th:value="${board.bno}">
+        <div class="mb-3">
+            <label for="t" class="form-label text-muted small">Title</label>
+            <input type="text" name="title" th:value="${board.title}" readonly
+                   class="form-control border-0 border-bottom rounded-0 px-0" id="t" placeholder="title...">
+        </div>
+        <div class="mb-3">
+            <label for="w" class="form-label text-muted small">Writer</label>
+            <input type="text" name="writer" th:value="${board.writer}" readonly
+                   class="form-control border-0 border-bottom rounded-0 px-0" id="w" placeholder="writer...">
+        </div>
+        <div class="mb-3">
+            <label for="r" class="form-label text-muted small">RegDate</label>
+            <input type="text" name="regDate" th:value="${board.regDate}" readonly
+                   class="form-control border-0 border-bottom rounded-0 px-0" id="r" placeholder="writer...">
+        </div>
+        <div class="mb-3">
+            <label for="c" class="form-label text-muted small">Content</label>
+            <textarea class="form-control border-0 border-bottom rounded-0 px-0" name="content" id="c" readonly rows="5"
+                      cols="30" placeholder="Content...">[[${board.content}]]</textarea>
+        </div>
+    </form>
+
+    <!-- delForm을 modForm 바깥으로 이동! -->
+    <div class="mt-4 text-end">
+        <button type="button"
+                id="modBtn"
+                class="btn btn-sm px-3 rounded-pill border-0"
+                style="background-color: #e9ecef; color: #495057; font-weight: 500; font-size: 0.85rem;">
+            modify
+        </button>
+
+        <form id="delForm" th:action="@{/board/remove}" method="post" style="display: inline;">
+            <input type="hidden" name="bno" th:value="${board.bno}">
+            <button type="button"
+                    id="delBtn"
+                    class="btn btn-sm px-3 rounded-pill border-0"
+                    style="background-color: #fff5f5; color: #fa5252; font-weight: 500; font-size: 0.85rem;">
+                delete
+            </button>
+        </form>
+    </div>
+
+    <!-- comment -->
+    <div class="input-group flex-nowrap mt-5 p-2"
+         style="max-width: 700px; background-color: #f8f9fa; border-radius: 10px;" id="commentInputBox">
+
+        <input type="text" id="commenter"
+               class="form-control border-0 bg-transparent fw-bold text-dark"
+               style="max-width: 100px; font-size: 0.9rem;"
+               placeholder="익명">
+
+        <div class="vr my-2 text-muted" style="opacity: 0.2;"></div>
+
+        <input type="text" id="cmtContent"
+               class="form-control border-0 bg-transparent px-3"
+               placeholder="댓글을 입력하세요"
+               style="font-size: 0.9rem;">
+
+        <button id="cmtAddBtn"
+                class="btn btn-dark btn-sm rounded-pill px-3 ms-2">
+            POST
+        </button>
+    </div>
+
+
+    <!-- Comment Spread   -->
+    <div id="commentList" class="container-fluid px-0 mt-5" style="max-width: 700px;">
+        <!-- 댓글이 여기에 동적으로 추가됩니다. -->
+    </div>
+
+    <!-- More 버튼 (댓글 펼치기) -->
+    <div id="moreBtnWrapper" class="mt-4 text-center">
+        <button id="cmtMoreBtn" class="btn btn-sm btn-outline-secondary border-0 w-100 py-2"
+                style="font-size: 0.8rem; background-color: #f8f9fa;">
+            MORE <i class="bi bi-chevron-down"></i>
+        </button>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h1 class="modal-title fs-5 fw-bold text-dark" id="exampleModalLabel">댓글 수정</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-3">
+                <textarea class="form-control bg-light border-0" id="modalCmtContent" rows="4"
+                          style="resize: none;" placeholder="내용을 입력하세요..."></textarea>
+                    <input type="hidden" id="modalCno">
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light btn-sm px-3 text-secondary" data-bs-dismiss="modal">cancel</button>
+                    <button type="button"
+                            class="btn btn-dark btn-sm px-3" id="modalModBtn">
+                    submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const bno = [[${board.bno}]];
+    </script>
+    <script th:src="@{/js/boardModify.js}"></script>
+    <script>spreadCommentList(bno)</script>
+</div>

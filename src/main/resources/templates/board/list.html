@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/layout}">
+
+<div layout:fragment="content">
+    <div class="container-sm mt-5" style="max-width: 800px;">
+        <h3 class="mb-4 text-center">BOARD LIST PAGE</h3>
+        <!-- 검색 엔진 -->
+<!--        <div class="d-flex justify-content-center gap-2 mb-4">-->
+<!--            <form class="d-flex gap-2" role="search" action="/board/list" method="get">-->
+<!--                <select name="type" class="form-select" style="width: 120px;">-->
+<!--                    <option th:selected="${ph.pgvo.type == null}">choose</option>-->
+<!--                    <option value="t" th:selected="${ph.pgvo.type == 't'}">제목</option>-->
+<!--                    <option value="w" th:selected="${ph.pgvo.type == 'w'}">작성자</option>-->
+<!--                    <option value="c" th:selected="${ph.pgvo.type == 'c'}">내용</option>-->
+<!--                    <option value="tw" th:selected="${ph.pgvo.type == 'tw'}">제목+작성자</option>-->
+<!--                    <option value="tc" th:selected="${ph.pgvo.type == 'tc'}">제목+내용</option>-->
+<!--                    <option value="wc" th:selected="${ph.pgvo.type == 'wc'}">작성자+내용</option>-->
+<!--                    <option value="twc" th:selected="${ph.pgvo.type == 'twc'}">전체검색</option>-->
+<!--                </select>-->
+<!--                <input name="keyword" th:value="${ph.pgvo.keyword}" class="form-control" type="search"-->
+<!--                       placeholder="Search" style="width: 250px;"/>-->
+<!--                <button class="btn btn-outline-dark" type="submit">Search</button>-->
+<!--            </form>-->
+<!--        </div>-->
+        <table class="table">
+            <thead>
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">TITLE</th>
+                <th scope="col">WRITER</th>
+                <th scope="col">DATE</th>
+                <th scope="col">VIEWS</th>
+            </tr>
+            </thead>
+            <tbody class="table-group-divider">
+            <tr th:each="board : ${ph.list}">
+                <th th:text="${board.bno}">bno</th>
+                <td>
+                    <a th:href="@{/board/detail(bno=${board.bno})}" th:text="${board.title}"
+                       class="text-decoration-none text-dark">title</a>
+                    <span style="color: #adb5bd;" th:if="${board.replyCount > 0}" th:text="|[${board.replyCount}]|"></span>
+                </td>
+                <td th:text="${board.writer}">writer</td>
+                <td th:text="${#strings.substring(board.regDate,0,10)}">date</td>
+                <td th:text="${board.viewCount}">views</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <nav aria-label="Page navigation example">
+            <ul class="pagination justify-content-center" style="gap: 10px;">
+                <!-- prev 버튼 - hasPrev가 true일 때만 표시 -->
+                <li class="page-item" th:if="${ph.hasPrev}">
+                    <a class="page-link border-0 text-dark bg-transparent"
+                       th:href="@{/board/list(page=${ph.startPage - 1})}">&lt;prev</a>
+                </li>
+
+                <!-- 페이지 번호들 -->
+                <th:block th:each="i : ${#numbers.sequence(ph.startPage, ph.endPage)}">
+                    <li class="page-item" th:classappend="${ph.currPage == i} ? 'active' : ''">
+                        <a class="page-link border-0 text-dark bg-transparent"
+                           th:href="@{/board/list(page=${i})}"
+                           th:text="${i}">1</a>
+                    </li>
+                </th:block>
+
+                <!-- next 버튼 - hasNext가 true일 때만 표시 -->
+                <li class="page-item" th:if="${ph.hasNext}">
+                    <a class="page-link border-0 text-dark bg-transparent"
+                       th:href="@{/board/list(page=${ph.endPage + 1})}">next&gt;</a>
+                </li>
+            </ul>
+        </nav>
+
+    </div>
+</div>
